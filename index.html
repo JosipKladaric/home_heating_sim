@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThermaFlow | Underfloor Heating Design</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600&family=Outfit:wght@600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <header>
+            <div class="logo">
+                <span class="icon">🔥</span>
+                <h1>ThermaFlow</h1>
+            </div>
+            <div class="header-right">
+                <div class="header-stats">
+                    <div class="h-stat">
+                        <label>Ambient</label>
+                        <span id="h-ambient">--°C</span>
+                    </div>
+                    <div class="h-stat">
+                        <label>Efficiency</label>
+                        <span id="h-efficiency">--%</span>
+                    </div>
+                </div>
+                <div class="engine-badge">
+                    <span class="dot"></span>
+                    Engine: FDM 2.0
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <aside class="sidebar">
+                <section>
+                    <h3>Draw Tools</h3>
+                    <div class="tool-grid">
+                        <button id="tool-room" class="tool-btn" title="Rectangular Room">🏠 Room</button>
+                        <button id="tool-wall" class="tool-btn active" title="Wall">🧱 Wall</button>
+                        <button id="tool-window" class="tool-btn" title="Window">🪟 Window</button>
+                        <button id="tool-door" class="tool-btn" title="Door">🚪 Door</button>
+                        <button id="tool-eraser" class="tool-btn" title="Eraser">🧹 Erase</button>
+                    </div>
+                </section>
+
+                <section>
+                    <h3>Simulation</h3>
+                    <div class="control-group">
+                        <label>Water Temp: <span id="val-water-temp">45</span>°C</label>
+                        <input type="range" id="water-temp" min="20" max="60" value="45">
+                    </div>
+                    <div class="control-group">
+                        <label>Outside Temp: <span id="val-outside-temp">0</span>°C</label>
+                        <input type="range" id="outside-temp" min="-20" max="25" value="0">
+                    </div>
+                    <div class="control-group">
+                        <label>Pipe Spacing</label>
+                        <select id="pipe-spacing">
+                            <option value="10">10 cm</option>
+                            <option value="15" selected>15 cm</option>
+                            <option value="20">20 cm</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Floor Insulation: <span id="val-insulation-floor">10</span>cm</label>
+                        <input type="range" id="insulation-floor" min="0" max="30" value="10">
+                    </div>
+                    <div class="control-group">
+                        <label>Wall Insulation: <span id="val-insulation-wall">15</span>cm</label>
+                        <input type="range" id="insulation-wall" min="0" max="30" value="15">
+                    </div>
+                    <div class="control-group">
+                        <label>Floor Finish</label>
+                        <select id="floor-finish">
+                            <option value="tiles">Ceramic Tiles</option>
+                            <option value="wood">Hardwood</option>
+                            <option value="carpet">Carpet</option>
+                        </select>
+                    </div>
+                    
+                    <button id="btn-generate-loops" class="primary-btn">Generate Loops</button>
+                    <button id="btn-run-sim" class="secondary-btn">Run Simulation</button>
+                    
+                    <div class="action-grid">
+                        <button id="btn-save" class="action-btn">Save</button>
+                        <button id="btn-load" class="action-btn">Load</button>
+                    </div>
+                    <button id="btn-reset" class="danger-btn">Clear All</button>
+                </section>
+
+                <section>
+                    <h3>Metrics</h3>
+                    <div class="stat-card">
+                        <label>Total Pipeline</label>
+                        <span id="stat-length">0 m</span>
+                    </div>
+                    <div class="stat-card">
+                        <label>Air Temp (1m)</label>
+                        <span id="stat-avg-temp">-- °C</span>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="sim-chart"></canvas>
+                    </div>
+                </section>
+            </aside>
+
+            <div class="canvas-container" id="canvas-host">
+                <canvas id="main-canvas"></canvas>
+                <div class="canvas-overlay">
+                    <div id="cursor-info" class="cursor-badge">---°C (x: 0m, y: 0m)</div>
+                    <div class="zoom-controls">
+                        <button id="zoom-in">+</button>
+                        <button id="zoom-out">-</button>
+                    </div>
+                    <div class="legend">
+                        <div class="gradient-bar"></div>
+                        <div class="legend-labels">
+                            <span>15°C</span>
+                            <span>25°C</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
