@@ -27,13 +27,14 @@
                 </div>
                 <div class="engine-badge">
                     <span class="dot"></span>
-                    Engine: FDM 2.0
+                    Engine: FDM 3.0 Premium
                 </div>
             </div>
         </header>
 
         <main>
-            <aside class="sidebar">
+            <!-- Left Sidebar: Creation & Tools -->
+            <aside class="sidebar left">
                 <section>
                     <h3>Draw Tools</h3>
                     <div class="tool-grid">
@@ -41,26 +42,48 @@
                         <button id="tool-wall" class="tool-btn active" title="Wall">🧱 Wall</button>
                         <button id="tool-window" class="tool-btn" title="Window">🪟 Window</button>
                         <button id="tool-door" class="tool-btn" title="Door">🚪 Door</button>
+                        <button id="tool-radiator" class="tool-btn" title="Radiator">🔥 Radiator</button>
+                        <button id="tool-furniture" class="tool-btn" title="Furniture (Sofa/Rug)">🛋️ Furniture</button>
+                        <button id="tool-zone" class="tool-btn" title="Heating Zone">🎯 Zone</button>
+                        <button id="tool-north" class="tool-btn" title="Set North Direction">🧭 North</button>
                         <button id="tool-eraser" class="tool-btn" title="Eraser">🧹 Erase</button>
+                    </div>
+                    <div class="control-group" id="furniture-options" style="display: none; margin-top: 10px;">
+                        <select id="furniture-type">
+                            <option value="sofa">🛋️ Sofa (Blocks Air)</option>
+                            <option value="rug">🧶 Rug (Insulation Only)</option>
+                        </select>
                     </div>
                 </section>
 
                 <section>
-                    <h3>Simulation</h3>
-                    <div class="control-group">
-                        <label>Water Temp: <span id="val-water-temp">45</span>°C</label>
-                        <input type="range" id="water-temp" min="20" max="60" value="45">
-                    </div>
-                    <div class="control-group">
-                        <label>Outside Temp: <span id="val-outside-temp">0</span>°C</label>
-                        <input type="range" id="outside-temp" min="-20" max="25" value="0">
-                    </div>
+                    <h3>Heating Elements</h3>
                     <div class="control-group">
                         <label>Pipe Spacing</label>
                         <select id="pipe-spacing">
                             <option value="10">10 cm</option>
                             <option value="15" selected>15 cm</option>
                             <option value="20">20 cm</option>
+                        </select>
+                    </div>
+                </section>
+
+                <section>
+                    <h3>Materials & Construction</h3>
+                    <div class="control-group">
+                        <label>Slab Construction</label>
+                        <select id="slab-type">
+                            <option value="concrete" selected>Concrete (High Inertia)</option>
+                            <option value="anhydrite">Anhydrite (High Heat Transfer)</option>
+                            <option value="timber">Timber/Dry (Fast Response)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Wall Construction</label>
+                        <select id="wall-type">
+                            <option value="brick" selected>Modern Brick Cavity</option>
+                            <option value="stud">Lightweight Stud</option>
+                            <option value="stone">Solid Stone (Old Build)</option>
                         </select>
                     </div>
                     <div class="control-group">
@@ -79,52 +102,160 @@
                             <option value="carpet">Carpet</option>
                         </select>
                     </div>
-                    
-                    <button id="btn-generate-loops" class="primary-btn">Generate Loops</button>
-                    <button id="btn-run-sim" class="secondary-btn">Run Simulation</button>
-                    
-                    <div class="action-grid">
-                        <button id="btn-save" class="action-btn">Save</button>
-                        <button id="btn-load" class="action-btn">Load</button>
-                    </div>
-                    <button id="btn-reset" class="danger-btn">Clear All</button>
                 </section>
 
                 <section>
-                    <h3>Metrics</h3>
-                    <div class="stat-card">
-                        <label>Total Pipeline</label>
-                        <span id="stat-length">0 m</span>
+                    <h3>Environment</h3>
+                    <div class="control-group">
+                        <label>Outside Temp: <span id="val-outside-temp">0</span>°C</label>
+                        <input type="range" id="outside-temp" min="-20" max="25" value="0">
+                    </div>
+                    <div class="control-group">
+                        <label>Time of Day: <span id="val-solar-time">12:00</span></label>
+                        <input type="range" id="solar-time" min="6" max="18" step="0.5" value="12">
+                    </div>
+                </section>
+                
+                <section>
+                    <h3>Workspace</h3>
+                    <div class="zoom-controls sidebar-zoom">
+                        <button id="zoom-in" title="Zoom In">+</button>
+                        <button id="zoom-out" title="Zoom Out">-</button>
+                    </div>
+                    <button id="btn-reset" class="danger-btn">Clear Workspace</button>
+                </section>
+            </aside>
+
+            <!-- Center: Workspace (Clean) -->
+            <div class="canvas-container" id="canvas-host">
+                <canvas id="main-canvas"></canvas>
+            </div>
+
+            <!-- Right Sidebar: Simulation & Analytics -->
+            <aside class="sidebar right">
+                <section>
+                    <h3>Live Cursor</h3>
+                    <div id="cursor-info" class="card-badge">---°C (x: 0m, y: 0m)</div>
+                </section>
+
+                <section id="thermal-probe-section">
+                    <h3>Vertical Profile</h3>
+                    <div id="thermal-probe" class="sidebar-probe">
+                        <div class="probe-chart-container">
+                            <canvas id="probe-chart"></canvas>
+                        </div>
+                        <div class="probe-stats">
+                            <div class="p-stat"><label>Slab</label><span id="pb-slab">--°C</span></div>
+                            <div class="p-stat"><label>Surf</label><span id="pb-surf">--°C</span></div>
+                            <div class="p-stat"><label>Air</label><span id="pb-air">--°C</span></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h3>Simulation Control</h3>
+                    <button id="btn-run-sim" class="primary-btn">Run Engine</button>
+                    <button id="btn-generate-loops" class="secondary-btn">Generate Loops</button>
+                    
+                    <div class="control-group" style="margin-top: 15px; display: flex; flex-direction: column; gap: 10px;">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="check-show-loops" checked> Show Heating Loops
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="check-show-flow"> Show Air Flow (3D)
+                        </label>
+                    </div>
+                    
+                    <div class="control-group" style="margin-top: 20px;">
+                        <label>Water Temp: <span id="val-water-temp">45</span>°C</label>
+                        <input type="range" id="water-temp" min="20" max="70" value="45">
+                    </div>
+                    <div class="control-group">
+                        <label>Radiator Temp: <span id="val-radiator-temp">65</span>°C</label>
+                        <input type="range" id="radiator-temp" min="20" max="85" value="65">
+                    </div>
+                    
+                    <div class="control-group" id="zone-controls" style="display: none; border: 1px solid var(--brand); padding: 10px; border-radius: 8px; background: rgba(76, 194, 255, 0.05);">
+                        <label>Zone Target: <span id="val-zone-temp">21</span>°C</label>
+                        <input type="range" id="zone-temp" min="15" max="28" value="21">
+                        <label class="checkbox-label" style="margin-top: 10px;">
+                            <input type="checkbox" id="check-auto-mode" checked> PID Auto-Modulation
+                        </label>
+                    </div>
+
+                    <div class="control-group-row">
+                        <label>View:</label>
+                        <select id="view-mode">
+                            <option value="2d">2D Plan</option>
+                            <option value="3d">3D Isometric</option>
+                        </select>
+                    </div>
+                    <div class="control-group" id="tilt-control" style="display: none; margin-top: 10px;">
+                        <label>3D Tilt</label>
+                        <input type="range" id="view-tilt" min="0.2" max="1.0" step="0.05" value="0.6">
+                        <label style="margin-top: 10px;">3D Rotation</label>
+                        <input type="range" id="view-rotation" min="0" max="6.28" step="0.1" value="0.785">
+                    </div>
+                </section>
+
+                <section>
+                    <h3>Live Metrics</h3>
+                    <div class="stat-card accent">
+                        <label>Design Score</label>
+                        <span id="stat-score">--%</span>
                     </div>
                     <div class="stat-card">
-                        <label>Air Temp (1m)</label>
-                        <span id="stat-avg-temp">-- °C</span>
+                        <label>Avg Temperature</label>
+                        <span id="stat-avg-temp">--.- °C</span>
+                    </div>
+                    <div class="stat-card">
+                        <label>Peak Load</label>
+                        <span id="stat-power">0.0 kW</span>
+                    </div>
+                    <div class="stat-card">
+                        <label>Est. Monthly Cost</label>
+                        <span id="stat-cost" style="color: #00ff88;">€0.00</span>
+                    </div>
+                    <div class="control-group">
+                        <label>Electricity: €<span id="val-energy-price">0.35</span>/kWh</label>
+                        <input type="range" id="energy-price" min="0.10" max="1.00" step="0.05" value="0.35">
                     </div>
                     <div class="chart-box">
                         <canvas id="sim-chart"></canvas>
                     </div>
                 </section>
-            </aside>
 
-            <div class="canvas-container" id="canvas-host">
-                <canvas id="main-canvas"></canvas>
-                <div class="canvas-overlay">
-                    <div id="cursor-info" class="cursor-badge">---°C (x: 0m, y: 0m)</div>
-                    <div class="zoom-controls">
-                        <button id="zoom-in">+</button>
-                        <button id="zoom-out">-</button>
+                <section>
+                    <h3>Benchmarking</h3>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="check-compare-mode"> Comparison Mode (A/B)
+                    </label>
+                    <div id="benchmark-tools" style="display: none; margin-top: 15px;">
+                        <button id="btn-sync-bench" class="secondary-btn" style="margin: 0;">Sync Layout A ➔ B</button>
                     </div>
-                    <div class="legend">
+                </section>
+                
+                <section>
+                    <h3>Legend</h3>
+                    <div class="legend sidebar-legend">
                         <div class="gradient-bar"></div>
                         <div class="legend-labels">
-                            <span>15°C</span>
-                            <span>25°C</span>
+                            <span id="legend-min">15°C</span>
+                            <span id="legend-max">25°C</span>
                         </div>
                     </div>
-                </div>
-            </div>
+                </section>
+
+                <section>
+                    <h3>System Info</h3>
+                    <div class="info-row"><label>Pipe Length:</label><span id="stat-length">0 m</span></div>
+                    <div class="info-row"><label>Efficiency:</label><span id="h-efficiency-alt">--%</span></div>
+                </section>
+            </aside>
+
+
         </main>
     </div>
-    <script src="app.js"></script>
+    <script type="module" src="js/main.js"></script>
 </body>
 </html>
